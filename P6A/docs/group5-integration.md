@@ -124,16 +124,20 @@ Open **http://localhost:5174/?backend=group5**, or open http://localhost:5174/ a
 
 If the dev server is slow loading Monaco, use `npm.cmd run build` then `npm.cmd run preview`, and open **http://localhost:4174/?backend=group5**.
 
-## 6. Joint test checklist (IT-P5-01..06)
+## 6. Joint test checklist (IT-P5-01..08)
+
+Results and screenshot evidence: [test-documentation-P6A.md](test-documentation-P6A.md) §4a.
 
 | ID | Do | Expect |
 |---|---|---|
-| IT-P5-01 | Open `?backend=group5` | Status bar: **VHDL language service: ready** (tooltip: Group 5 language-service gateway). P6B's service pill: **Group 5 GHDL · http://127.0.0.1:8000**. Window 1 logs a WebSocket connection |
-| IT-P5-02 | Reference files unchanged | PROBLEMS: none, or only VHDL-LS warnings, no errors |
-| IT-P5-03 | Delete the `;` at the end of line 32 of `counter.vhd` (or **Scenarios → LSP-02**) | Red squiggle on line 32 from VHDL-LS (e.g. "Expected ';' …"). Press **▶ Run** in P6B: failure **analysis**, the problem points at `src/counter.vhd` line 32 (±1, per Group 5's SRS), GHDL's output appears in the console |
-| IT-P5-04 | **Reset files**, then **▶ Run** | **Succeeded**. The waveform shows in P6B's preview and in Surfer; P6B's Properties show **VHDL-2008** |
-| IT-P5-05 | Type `cou` on a new line in the architecture and press **Ctrl+Space** | Completion list from VHDL-LS (includes `count_r`) |
-| IT-P5-06 | Stop window 1 (Ctrl+C) | Editor stays editable. Status: **unavailable** (connection closed). P6B **▶ Run**: failure **service**, "Could not reach Group 5's service … Is the P5 backend running?". Restart window 1, press **Retry**: ready again |
+| IT-P5-01 | Open `?backend=group5` | Status bar: **VHDL language service: ready** (tooltip: Group 5 language-service gateway). P6B's service pill: **Group 5 GHDL · http://127.0.0.1:8000**. Window 1 logs `WebSocket /ws/language-service [accepted]`, and `POST /simulate 200` after a run |
+| IT-P5-02 | Reference files unchanged | PROBLEMS: no errors (VHDL-LS warnings allowed) |
+| IT-P5-03 | Delete the `;` at the end of line 32 of `counter.vhd` (or **Scenarios → LSP-02**) | Red squiggle on line 32 from VHDL-LS (e.g. "Expected ';' or 'when'") |
+| IT-P5-04 | With the `;` still missing, press **▶ Run** in P6B | Failure **analysis**, the problem points at `src/counter.vhd` line 32 (±1, per Group 5's SRS). The Console shows Group 5's `ghdl -a --std=08 counter.vhd tb_counter.vhd` and GHDL's error |
+| IT-P5-05 | **Reset files**, then **▶ Run** | **Succeeded**. The waveform shows in P6B's preview and in Surfer; the run bar shows **Std: VHDL-2008** |
+| IT-P5-06 | Type `cou` on a new line in the architecture and press **Ctrl+Space** | Completion list from VHDL-LS (includes `count`, `count_r`) |
+| IT-P5-07 | Stop only VHDL-LS: `Stop-Process -Name vhdl_ls` (third PowerShell window). Then **Retry** | Within about 1 s: status **unavailable**, banner *"The language server stopped working (VHDL-LS process terminated unexpectedly)"*, editor still editable (P6A-FR-7). **Retry** returns to **ready**; `Get-Process vhdl_ls` shows a new process Id |
+| IT-P5-08 | Stop window 1 (Ctrl+C) | Editor stays editable. Status: **unavailable** (connection closed). P6B **▶ Run**: failure **service**, "Could not reach Group 5's service … Is the P5 backend running?". Restart window 1, press **Retry**: ready again |
 
 ## 7. Troubleshooting
 

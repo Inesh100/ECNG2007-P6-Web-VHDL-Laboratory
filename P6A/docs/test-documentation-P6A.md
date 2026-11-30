@@ -52,9 +52,44 @@ Run on `npm run build:lab && npm run preview` (http://localhost:4174), unless a 
 
 Open item R-02 (file model mismatch) is closed: P6A now uses `src/counter.vhd`, `tb/tb_counter.vhd`, top `tb_counter`, as in IF-P6-WS-01.
 
-## 4a. Joint tests with Group 5
+## 4a. Joint tests with Group 5 (CR-P6A-01, CR-P6B-05)
 
-IT-P5-01..06 in [group5-integration.md](group5-integration.md) §6: language service ready on P5B, clean reference files, missing `;` seen by both VHDL-LS and GHDL, successful run with waveform, completion, and the backend stopped/restarted. P6B's adapter has its own unit tests UT-P5A-01..08 (`P6B/tests/unit/p5a.test.ts`).
+Procedures: [group5-integration.md](group5-integration.md) §6. P6B's adapter also has its own unit tests UT-P5A-01..08 (`P6B/tests/unit/p5a.test.ts`).
+
+**Environment:** Windows 11 laptop, one machine. Group 5 combined backend (Group-5A + Group-5B `parent_main.py`, `uvicorn` on port 8000) with Docker Desktop (image `p5a-ghdl`) and VHDL-LS v0.88.0. P6 branch `p5-integration` at commit `2dec549`, `npm run dev` (P6A at http://localhost:5174/?backend=group5, P6B embedded at `/P6B/`). Microsoft Edge.
+
+**Tester:** Rhys Samsundar (P6A). **Date:** 29–30 Nov 2026.
+
+| ID | Requirement(s) | Observed result | Verdict |
+|---|---|---|---|
+| IT-P5-01 | P6A-FR-5, DC-02; P6B-IR-03 | Back end "Group 5 server (VHDL-LS + GHDL)", status **ready**, P6B pill **Group 5 GHDL · http://127.0.0.1:8000**. Group 5's server log shows `WebSocket /ws/language-service [accepted]`, `connection open`, `OPTIONS /simulate 200`, `POST /simulate 200` | Pass |
+| IT-P5-02 | P6A-FR-4 | Reference files: PROBLEMS "No problems have been detected", `ⓧ 0 ⚠ 0` | Pass |
+| IT-P5-03 | P6A-FR-4, PR-1, UR-1/2 | Missing `;`: squiggle on line 32; PROBLEMS *"Expected ';' or 'when'"*, source `vhdl ls`, `src/counter.vhd` Ln 32, Col 37 | Pass |
+| IT-P5-04 | P6B-FR-04, FR-06, FR-11; P6-AC4.1 | P6B **ANALYSIS FAILURE**, GHDL *"';' expected at end of signal assignment"* at `src/counter.vhd:32:37` (same position as VHDL-LS). Console: `$ ghdl -a --std=08 counter.vhd tb_counter.vhd` (flat names, VHDL-2008) | Pass |
+| IT-P5-05 | P6B-FR-10, FR-12, FR-13; P6-AC4.1 | After Reset: Analysis ✓ Elaboration ✓ Simulation ✓ Done, **SUCCEEDED** "Simulation completed (Group 5 GHDL service)", ~9 s, Std VHDL-2008. Surfer: `rst` high 0–20 ns, `en` high ~20–180 ns, `count`/`count_r` 0→f→0, ends at 250 ns, including internal `dut.*` signals | Pass |
+| IT-P5-06 | P6A-FR-4, UR-1/2 | `cou` + Ctrl+Space: VHDL-LS offers `count` ("port 'count' : out"), `count_r`, `tb_counter` instantiation template | Pass |
+| IT-P5-07 | P6A-FR-7 | `Get-Process vhdl_ls` Id 10532, `Stop-Process -Name vhdl_ls`: status bar red **VHDL language service unavailable**, banner *"The language server stopped working (VHDL-LS process terminated unexpectedly). Editing still works …"*, editor editable, P6B result unaffected. **Retry**: **ready**; new VHDL-LS process Id 6648 | Pass |
+| IT-P5-08 | P6A-FR-7, P6B-FR-09 | Not run (optional: whole backend stopped) | Not Run |
+
+**Screenshot evidence** (kept by the tester, named by date and time; times are local, UTC−4):
+
+| # | Time | Shows | Supports |
+|---|---|---|---|
+| S-01 | 29 Nov 23:23 | `docker build -t p5a-ghdl ./docker` finished (`naming to docker.io/library/p5a-ghdl`) | Environment |
+| S-02 | 30 Nov 00:15 | http://127.0.0.1:8000/health: `{"status":"ok","docker":"ok","image":"present"}` | Environment |
+| S-03 | 30 Nov 00:16 | http://127.0.0.1:8000/language-service/health: `{"status":"ok","sessions":1}` | Environment, P6A-DC-05 |
+| S-04 | 30 Nov 00:17 | `git log --oneline -1`: `2dec549 (HEAD -> p5-integration, origin/p5-integration)` | Version under test |
+| S-05 | 29 Nov 23:45 | Lab on Group 5 back end: status **ready**, P6B pill Group 5 GHDL, **SUCCEEDED**, Std VHDL-2008, no problems | IT-P5-01, 02, 05 |
+| S-06 | 30 Nov 00:07 | Group 5 server log: `WebSocket /ws/language-service [accepted]`, `POST /simulate 200` | IT-P5-01 |
+| S-07 | 30 Nov 00:13 | VHDL-LS error Ln 32, Col 37 and P6B **ANALYSIS FAILURE** at `src/counter.vhd:32:37` | IT-P5-03, 04 |
+| S-08 | 30 Nov 00:15 | P6B Console: `$ ghdl -a --std=08 counter.vhd tb_counter.vhd` and GHDL's error with `^` marker | IT-P5-04 |
+| S-09 | 30 Nov 00:12 | Surfer: `clk`, `rst`, `en`, `count` 0→f→0 over 250 ns | IT-P5-05 |
+| S-10 | 29 Nov 23:57 | Completion popup: `count`, `count_r`, `tb_counter` template | IT-P5-06 |
+| S-11 | 30 Nov 00:10 | PowerShell: `Get-Process vhdl_ls` (Id 10532), `Stop-Process`, new process (Id 6648) | IT-P5-07 |
+| S-12 | 29 Nov 23:55 | Red status **unavailable** and banner with reason, editor usable | IT-P5-07 |
+| S-13 | 29 Nov 23:56 | **ready** again after Retry | IT-P5-07 |
+
+S-12 and S-13 are from the first run of the same branch (29 Nov); S-11 repeats the stop/restart on 30 Nov.
 
 ## 5. Execution record
 
@@ -64,7 +99,7 @@ IT-P5-01..06 in [group5-integration.md](group5-integration.md) §6: language ser
 | TypeScript (core modules and tests) | 25 Nov 2026 | 0 errors (`tsc` 7.0.2, strict) |
 | Browser system tests SYS-A-01..08, IT-SEAM-03 (browser) | — | **Not Run**: to be run by the P6A team after `npm install` (see §3) |
 | Unit + integration after Group 5 changes (CR-P6A-01) | 29 Nov 2026 | 73/73 passed (offline Node runner); P6B UT-P5A-01..08: 11/11 passed |
-| Joint tests with Group 5, IT-P5-01..06 | — | **Not Run**: needs Group 5's backend running (see group5-integration.md §5) |
+| Joint tests with Group 5, IT-P5-01..08 | 29–30 Nov 2026 | IT-P5-01..07 **passed** against Group 5's real backend (VHDL-LS + GHDL); IT-P5-08 not run. Evidence: §4a, screenshots S-01..S-13 |
 
 ## 6. Regression scope
 
