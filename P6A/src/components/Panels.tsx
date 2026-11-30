@@ -73,6 +73,8 @@ export function BottomPanel(props: {
   scenario?: Scenario;
   output: OutputLine[];
   lsReady: boolean;
+  /** False when a real language server is connected: the approved texts are the simulator's. */
+  simulatorChecks?: boolean;
   onReveal: (p: ProblemItem) => void;
 }) {
   const { tab, onTab, problems } = props;
@@ -91,7 +93,7 @@ export function BottomPanel(props: {
       </div>
       <div className="bottom-body">
         {tab === 'problems' && <ProblemsList problems={problems} onReveal={props.onReveal} />}
-        {tab === 'scenario' && <ScenarioCheck scenario={props.scenario} problems={problems} lsReady={props.lsReady} />}
+        {tab === 'scenario' && <ScenarioCheck scenario={props.scenario} problems={problems} lsReady={props.lsReady} simulatorChecks={props.simulatorChecks ?? true} />}
         {tab === 'output' && (
           <ul className="output-list">
             {props.output.map((l, i) => (
@@ -126,8 +128,20 @@ function ProblemsList({ problems, onReveal }: { problems: ProblemItem[]; onRevea
 }
 
 /** Live comparison of the displayed Problems with the approved response. */
-function ScenarioCheck({ scenario, problems, lsReady }: { scenario?: Scenario; problems: ProblemItem[]; lsReady: boolean }) {
+function ScenarioCheck({ scenario, problems, lsReady, simulatorChecks }: { scenario?: Scenario; problems: ProblemItem[]; lsReady: boolean; simulatorChecks: boolean }) {
   if (!scenario) return <div className="muted pad">Choose a scenario from the Scenarios menu to load it and see its approved response here.</div>;
+  if (!simulatorChecks) {
+    return (
+      <div className="pad" data-testid="scenario-real-server">
+        <b>{scenario.id}</b> {scenario.title}
+        <p>
+          The approved responses are written for the built-in language-service simulator. A real language server (Group 5&apos;s VHDL-LS) words its
+          messages differently and offers no hover, so this scenario is checked by eye here: the edit is loaded and the PROBLEMS panel shows what
+          VHDL-LS reports. Switch <b>Back end</b> to <b>Built-in simulators</b> for the automatic ✔ check.
+        </p>
+      </div>
+    );
+  }
   if (scenario.kind !== 'diagnostics') {
     return (
       <div className="pad">

@@ -1,13 +1,15 @@
 /**
  * Chooses which implementation of HDL Service Contract v1 P6B talks to:
- * the in-browser parent-project simulator, or an HTTP endpoint (the Node
- * simulator in /simulator, or a compatible Project 5 backend at integration).
+ * the in-browser parent-project simulator, an HTTP endpoint speaking P6B's
+ * working contract (the Node simulator in /simulator), or Group 5's P5A GHDL
+ * service (POST /simulate, HDL Service Contract v1.1; CR-P6B-05).
  */
 import { useState } from 'react';
 import type { Fault } from '../service/embeddedTransport';
+import { P5_DEFAULT_URL } from '../service/p5aMapping';
 
 export interface ServiceConfig {
-  mode: 'embedded' | 'http';
+  mode: 'embedded' | 'http' | 'p5a';
   url: string;
   fault: Fault;
 }
@@ -38,14 +40,33 @@ export function ServiceSettings({ config, onChange, onClose, health, onCheck }: 
           </span>
         </label>
         <label className="radio">
+          <input
+            type="radio"
+            name="mode"
+            checked={draft.mode === 'p5a'}
+            onChange={() => setDraft({ ...draft, mode: 'p5a', url: draft.mode === 'p5a' ? draft.url : P5_DEFAULT_URL })}
+            data-testid="mode-p5a"
+          />
+          <span>
+            <b>Group 5 GHDL service (P5A)</b>
+            <small>Real GHDL in Docker, <code>POST /simulate</code> (HDL Service Contract v1.1). Start Group 5&apos;s backend first.</small>
+          </span>
+        </label>
+        <label className="radio">
           <input type="radio" name="mode" checked={draft.mode === 'http'} onChange={() => setDraft({ ...draft, mode: 'http' })} data-testid="mode-http" />
           <span>
             <b>HTTP endpoint (REST + WebSocket)</b>
             <small>The Node simulator (<code>npm run simulator</code>) or any HDL Service Contract v1 backend.</small>
           </span>
         </label>
-        {draft.mode === 'http' && (
-          <input className="mono url" value={draft.url} onChange={(e) => setDraft({ ...draft, url: e.target.value })} placeholder="http://localhost:8787" data-testid="service-url" />
+        {draft.mode !== 'embedded' && (
+          <input
+            className="mono url"
+            value={draft.url}
+            onChange={(e) => setDraft({ ...draft, url: e.target.value })}
+            placeholder={draft.mode === 'p5a' ? P5_DEFAULT_URL : 'http://localhost:8787'}
+            data-testid="service-url"
+          />
         )}
       </fieldset>
       {draft.mode === 'embedded' && (

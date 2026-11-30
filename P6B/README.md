@@ -47,6 +47,10 @@ npm run simulator                     # http://localhost:8787 (HDL Service Contr
 # or use the service pill (top right) → HTTP endpoint
 ```
 
+## Running on Group 5's GHDL service (P5A)
+
+Group 5's backend (Group-5A + Group-5B, `uvicorn parent_main:app --port 8000`) runs real GHDL in Docker. Choose **Group 5 GHDL service (P5A)** in the service settings, or open P6B with `?service=p5a`. P6B sends the workspace files with flat names (`counter.vhd`, `tb_counter.vhd`) to `POST /simulate` and shows the reply as usual: the failure category, each stage's GHDL output, clickable problems and the VCD in Surfer. P5A answers once all stages have finished, so there is no live stage-by-stage progress; allow up to about 2 minutes when Group 5's service is busy. The standard is always VHDL-2008. Full joint set-up: [../P6A/docs/group5-integration.md](../P6A/docs/group5-integration.md). Change record: CR-P6B-05.
+
 ## Scripts
 
 | Command | Purpose |
@@ -62,6 +66,8 @@ npm run simulator                     # http://localhost:8787 (HDL Service Contr
 | Parameter | Effect |
 |---|---|
 | `service=<url>` | Use an HTTP HDL service instead of the in-browser simulator |
+| `service=p5a` (and optional `p5a=<url>`) | Use **Group 5's P5A GHDL service** (default `http://127.0.0.1:8000`), see below |
+| `service=embedded` | Force the in-browser simulator (ignores the remembered choice) |
 | `workspace=fixture` or `workspace=shared` | Force the test-double workspace or the P6A seam |
 | `case=HDL-0n` | Preload a published case (test double only) |
 | `autorun=1` | Run once on load |

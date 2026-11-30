@@ -9,13 +9,11 @@
  *                 because BroadcastChannel does not cross origins.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { p6bFrameUrl } from '../lsp/config';
 
+/** P6B frame URL; also tells P6B which back end to run on (CR-P6A-01). */
 export function p6bUrl(search: string, base: string): URL {
-  const override = new URLSearchParams(search).get('p6b');
-  const env = (import.meta.env.VITE_P6B_URL as string | undefined) ?? './P6B/index.html';
-  const url = new URL(override || env, base);
-  url.searchParams.set('workspace', 'shared');
-  return url;
+  return p6bFrameUrl(search, base, (import.meta.env.VITE_P6B_URL as string | undefined) ?? './P6B/index.html');
 }
 
 type Availability = 'checking' | 'ok' | 'missing' | 'cross-origin';

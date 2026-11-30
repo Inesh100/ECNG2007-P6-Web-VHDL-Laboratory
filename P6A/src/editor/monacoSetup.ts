@@ -13,11 +13,11 @@ import { MonacoVscodeApiWrapper, getEnhancedMonacoEnvironment } from 'monaco-lan
 import * as vscode from 'vscode';
 import EditorWorker from '@codingame/monaco-vscode-editor-api/esm/vs/editor/editor.worker.js?worker';
 import { VHDL_LANGUAGE_ID, vhdlLanguageConfiguration, vhdlLanguageExtension, vhdlMonarch } from './vhdlLanguage';
+import { flatName } from '../workspace/flatNames';
 
 export type Monaco = typeof monaco;
 export type TextModel = monaco.editor.ITextModel;
 
-export const WORKSPACE_ROOT = '/workspace/';
 
 let started: Promise<Monaco> | undefined;
 
@@ -54,8 +54,13 @@ export function initMonaco(): Promise<Monaco> {
   return started;
 }
 
+/**
+ * The editor URI of a workspace file: "src/counter.vhd" -> file:///counter.vhd.
+ * Flat names are what Group 5's language-service gateway accepts (HDL Service
+ * Contract v1.1); the built-in simulator maps them back (CR-P6A-01).
+ */
 export function fileUri(path: string): vscode.Uri {
-  return vscode.Uri.file(WORKSPACE_ROOT + path);
+  return vscode.Uri.file('/' + flatName(path));
 }
 
 const models = new Map<string, Promise<TextModel>>();

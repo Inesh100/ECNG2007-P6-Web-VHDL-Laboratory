@@ -16,7 +16,7 @@ import { sortProblems, summarize, type ProblemItem } from './editor/problems';
 import { COUNTER_PATH, referenceFiles } from './files/referenceFiles';
 import { SCENARIOS, applyScenario, scenarioCursor, type Scenario } from './languageService/scenarios';
 import { LanguageClientController } from './lsp/languageClient';
-import { describeLsConfig, type LsConfig } from './lsp/config';
+import { describeLsConfig, parseBackend, searchForBackend, type Backend, type LsConfig } from './lsp/config';
 import { STATUS_OFF, connecting, type LsStatus } from './lsp/status';
 import type { WorkspaceStore } from './workspace/workspaceStore';
 
@@ -46,6 +46,10 @@ export function App({ store, lsConfig, showRunPanel = true, initialScenarioId }:
   const [runOpen, setRunOpen] = useState(showRunPanel);
   const [menuOpen, setMenuOpen] = useState(false);
   const [editorError, setEditorError] = useState<string>();
+  const backend = useMemo(() => parseBackend(window.location.search), []);
+  const switchBackend = (b: Backend) => {
+    if (b !== backend.backend) window.location.search = searchForBackend(window.location.search, b);
+  };
   const [output, setOutput] = useState<OutputLine[]>([{ at: now(), text: `Workspace ${snapshot.sessionId} published on IF-P6-WS-01 (revision ${snapshot.revision}).` }]);
   const log = useCallback((text: string) => setOutput((o) => [...o.slice(-199), { at: now(), text }]), []);
 
@@ -146,6 +150,13 @@ export function App({ store, lsConfig, showRunPanel = true, initialScenarioId }:
         <button className="menu-btn" onClick={resetFiles} data-testid="reset-files">
           Reset files
         </button>
+        <label className="backend-select" title={`Group 5's backend: ${backend.p5Http}`}>
+          Back end:{' '}
+          <select value={backend.backend} onChange={(e) => switchBackend(e.target.value as Backend)} data-testid="backend-select">
+            <option value="simulators">Built-in simulators (offline)</option>
+            <option value="group5">Group 5 server (VHDL-LS + GHDL)</option>
+          </select>
+        </label>
         <span className="spacer" />
         <button className="menu-btn" onClick={() => setRunOpen((v) => !v)} title="Ctrl+Shift+R" data-testid="toggle-run">
           {runOpen ? 'Hide' : 'Show'} Run &amp; Results ▶
@@ -186,6 +197,7 @@ export function App({ store, lsConfig, showRunPanel = true, initialScenarioId }:
             scenario={scenario}
             output={output}
             lsReady={status.state === 'ready'}
+            simulatorChecks={lsConfig.transport === 'worker'}
             onReveal={(p) => {
               setActive(p.path);
               setReveal({ path: p.path, line: p.line, column: p.column, nonce: Date.now() });

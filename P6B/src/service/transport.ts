@@ -20,7 +20,7 @@ export interface SocketLike {
 }
 
 export interface Transport {
-  readonly kind: 'http' | 'embedded' | 'test';
+  readonly kind: 'http' | 'embedded' | 'p5a' | 'test';
   readonly baseUrl: string;
   fetch: FetchLike;
   /** Returns undefined when WebSocket is not available; the client then polls. */
