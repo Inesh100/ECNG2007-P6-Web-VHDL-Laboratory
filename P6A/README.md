@@ -8,7 +8,7 @@ P6A is the editing side of the P6 Web VHDL Laboratory. It opens the prescribed i
 |---|---|
 | Stack | React 19 · TypeScript 7 · Vite 8 · Monaco (`@codingame/monaco-vscode-editor-api`) · monaco-languageclient 11 · vscode-languageserver 10 |
 | Pairs with | P6B Run, Results & Waveforms, through the shared workspace seam [IF-P6-WS-01](../P6B/docs/interface-p6a-p6b.md) |
-| Docs | [Design](docs/SDD-P6A.md) · [Approved scenarios](docs/language-service-scenarios.md) · [Test documentation](docs/test-documentation-P6A.md) |
+| Docs | [Design](docs/SDD-P6A.md) · [Approved scenarios](docs/language-service-scenarios.md) · [Test documentation](docs/test-documentation-P6A.md) · [**Group 5 integration and run guide**](docs/group5-integration.md) |
 
 P6A works and is tested on its own. It needs no P6B, Project 5 or Project 7 implementation (P6-StR3.1).
 
@@ -44,11 +44,20 @@ npm run preview        # http://localhost:4174
 
 > If the Vite dev server has trouble loading Monaco's workers, use `npm run build && npm run preview`. The monaco-languageclient documentation recommends this too.
 
+## Running with Group 5's server
+
+Group 5's Cloud VHDL Services backend gives the editor real **VHDL-LS** diagnostics and completion, and gives P6B real **GHDL** runs. Start their backend on port 8000, then open `http://localhost:5174/?backend=group5`, or choose **Back end → Group 5 server** in the title bar. Step-by-step set-up, the agreed data standards (flat file names, VHDL-2008, Contract v1.1) and a joint test checklist: [docs/group5-integration.md](docs/group5-integration.md).
+
+While connected to Group 5 there is no hover and no automatic completion after `.` (use Ctrl+Space). The approved-scenario ✔ checks work with the built-in simulators only.
+
 ## Language service options
 
 | URL | Effect |
 |---|---|
 | *(nothing)* | In-browser **language-service simulator** in a Web Worker (default; used for independent testing, P6-AC3.1) |
+| `?backend=group5` | **Group 5's backend** for the whole lab: P5B gateway (VHDL-LS) for the editor, P5A (GHDL) for P6B |
+| `?p5=<url>` | Where Group 5's backend runs (default `http://127.0.0.1:8000`) |
+| `?lsp=p5` | Group 5's gateway for the editor only |
 | `?lsp=ws://localhost:8790/vhdl` | Real LSP over WebSocket: the Node simulator (`npm run lsp-server`), or a Project 5 VHDL-LS gateway |
 | `?lsp=off` | No language service (editor only) |
 | `?lspFault=refuse\|timeout\|error\|crash` | Fault injection for IT-LSP-02 (worker transport; for WebSocket use `npm run lsp-server -- --fault <x>`) |

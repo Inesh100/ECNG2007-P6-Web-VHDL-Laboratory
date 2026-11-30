@@ -20,6 +20,7 @@
 import { analyzeWorkspace, type Diagnostic, type Position, type SourceFile } from './analyzer';
 import { complete, hover, type CompletionItem, type Hover } from './completion';
 import { referenceFiles } from '../files/referenceFiles';
+import { pathForFlatName } from '../workspace/flatNames';
 
 export type ServerFault = 'none' | 'timeout' | 'error' | 'crash';
 
@@ -82,8 +83,14 @@ export const SERVER_NAME = 'P6A VHDL language-service simulator';
 export const SERVER_VERSION = '1.0.0';
 export const DEFAULT_DEBOUNCE_MS = 150;
 
-/** "file:///workspace/src/counter.vhd" -> "src/counter.vhd" */
-export function uriToPath(uri: string, root = '/workspace/'): string {
+const REFERENCE_PATHS = referenceFiles().map((f) => f.path);
+
+/**
+ * Editor URI -> workspace path.
+ *   "file:///counter.vhd"                 -> "src/counter.vhd"  (flat, as Group 5 uses; CR-P6A-01)
+ *   "file:///workspace/src/counter.vhd"   -> "src/counter.vhd"  (older form)
+ */
+export function uriToPath(uri: string, root = '/workspace/', knownPaths: readonly string[] = REFERENCE_PATHS): string {
   let p = uri;
   try {
     p = decodeURIComponent(new URL(uri).pathname);
@@ -92,7 +99,9 @@ export function uriToPath(uri: string, root = '/workspace/'): string {
   }
   const at = p.indexOf(root);
   if (at >= 0) return p.slice(at + root.length);
-  return p.replace(/^\/+/, '');
+  const rel = p.replace(/^\/+/, '');
+  if (!rel.includes('/')) return pathForFlatName(rel, knownPaths) ?? rel;
+  return rel;
 }
 
 export class VhdlLanguageServer {

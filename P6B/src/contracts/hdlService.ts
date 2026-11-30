@@ -28,8 +28,12 @@ export interface SourceFile {
 }
 
 export interface JobOptions {
-  /** VHDL standard passed to GHDL (--std). Course default is 08. */
-  vhdlStandard: '93' | '08';
+  /**
+   * VHDL standard passed to GHDL (--std). Fixed to VHDL-2008 so P6 matches
+   * Group 5's P5 backend, which runs GHDL and VHDL-LS with 2008 only
+   * (CR-P6B-05; the VHDL-93 option was removed).
+   */
+  vhdlStandard: '08';
   /** Simulation stop time, e.g. "200ns". */
   stopTime: string;
   /** Requested waveform format. Only VCD is in scope. */

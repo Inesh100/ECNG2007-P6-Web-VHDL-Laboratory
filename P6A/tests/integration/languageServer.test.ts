@@ -29,7 +29,8 @@ class FakeConnection implements LspConnection {
   }
 }
 
-const uri = (path: string) => `file:///workspace/${path}`;
+/** Editor URIs are flat, as Group 5's gateway requires (CR-P6A-01). */
+const uri = (path: string) => `file:///${path.split('/').pop()}`;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function openAll(conn: FakeConnection, contents: Record<string, string>) {
@@ -51,9 +52,12 @@ describe('LSP server', () => {
     expect(init.serverInfo.name).toContain('P6A');
   });
 
-  it('maps editor URIs to the prescribed paths', () => {
+  it('maps flat editor URIs (and the older /workspace/ form) to the prescribed paths', () => {
+    expect(uriToPath('file:///counter.vhd')).toBe('src/counter.vhd');
+    expect(uriToPath('file:///tb_counter.vhd')).toBe('tb/tb_counter.vhd');
+    expect(uriToPath('file:///TB_Counter.VHD')).toBe('tb/tb_counter.vhd');
     expect(uriToPath('file:///workspace/src/counter.vhd')).toBe('src/counter.vhd');
-    expect(uriToPath('file:///workspace/tb/tb_counter.vhd')).toBe('tb/tb_counter.vhd');
+    expect(uriToPath('file:///other.vhd')).toBe('other.vhd');
   });
 
   it('IT-LSP-01 publishes each approved scenario after a change, within the PR-1 budget', async () => {

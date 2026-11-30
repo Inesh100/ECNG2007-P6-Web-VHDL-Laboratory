@@ -37,7 +37,7 @@ export function PropertiesPanel({ snapshot, standard, workspaceLabel, isTestDoub
       </div>
       <div className="prop">
         <div className="prop-label">STANDARD</div>
-        <div className="prop-value mono">VHDL-{standard === '08' ? '2008' : '93'}</div>
+        <div className="prop-value mono">{standard === '08' ? 'VHDL-2008' : `VHDL-${standard}`}</div>
       </div>
       <div className="prop">
         <div className="prop-label">WORKSPACE</div>

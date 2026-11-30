@@ -24,6 +24,7 @@ import { useRunController } from './run/useRunController';
 import { EmbeddedTransport } from './service/embeddedTransport';
 import { HdlServiceClient } from './service/hdlServiceClient';
 import { HttpTransport } from './service/transport';
+import { P5ATransport, P5A_CLIENT_TIMEOUT_MS } from './service/p5aTransport';
 import { DEFAULT_OPTIONS, HDL_CASES, type HdlCase } from './simulator/fixtures';
 import { FixtureWorkspace } from './workspace/fixtureWorkspace';
 import type { WorkspaceSnapshot, WorkspaceSource } from './workspace/types';
@@ -82,6 +83,7 @@ const embeddedTransport = new EmbeddedTransport();
 
 function defaultClient(c: ServiceConfig): HdlServiceClient {
   if (c.mode === 'http') return new HdlServiceClient(new HttpTransport(c.url));
+  if (c.mode === 'p5a') return new HdlServiceClient(new P5ATransport(c.url), { timeoutMs: P5A_CLIENT_TIMEOUT_MS });
   embeddedTransport.fault = c.fault;
   return new HdlServiceClient(embeddedTransport);
 }
@@ -285,7 +287,12 @@ export default function App(props: AppProps) {
 
   const activeFile = snapshot.files.find((f) => f.path === activePath) ?? snapshot.files[0];
   const vcd = run.job?.artefacts.find((a) => a.kind === 'vcd');
-  const serviceLabel = service.mode === 'embedded' ? `Browser sim${service.fault !== 'none' ? ` · fault: ${service.fault}` : ''}` : service.url;
+  const serviceLabel =
+    service.mode === 'embedded'
+      ? `Browser sim${service.fault !== 'none' ? ` · fault: ${service.fault}` : ''}`
+      : service.mode === 'p5a'
+        ? `Group 5 GHDL · ${service.url}`
+        : service.url;
 
   return (
     <div className="vl" data-testid="app">
@@ -326,7 +333,7 @@ export default function App(props: AppProps) {
           </span>
         )}
         <button className="vchip link" onClick={() => setSettingsOpen(true)} data-testid="service-pill" title="Change simulation service">
-          <span className={`led ${service.mode === 'http' ? 'net' : service.fault === 'none' ? 'ok' : 'warn'}`} /> {serviceLabel}
+          <span className={`led ${service.mode !== 'embedded' ? 'net' : service.fault === 'none' ? 'ok' : 'warn'}`} /> {serviceLabel}
         </button>
         <button className="simulate" onClick={simulate} disabled={run.phase === 'running'} data-testid="run-button" title="Simulate (Ctrl+Enter)">
           {run.phase === 'running' ? 'Running…' : 'Simulate ▶'}
@@ -387,12 +394,7 @@ export default function App(props: AppProps) {
           {['ps', 'ns', 'us', 'ms'].map((u) => <option key={u}>{u}</option>)}
         </select>
         <span className="runbar-sep" />
-        <label>Std:
-          <select value={options.vhdlStandard} onChange={(e) => setOptions({ ...options, vhdlStandard: e.target.value as JobOptions['vhdlStandard'] })}>
-            <option value="08">VHDL-2008</option>
-            <option value="93">VHDL-93</option>
-          </select>
-        </label>
+        <span className="mono" title="VHDL-2008, the standard Group 5's P5 backend uses" data-testid="opt-std">Std: VHDL-2008</span>
         <label className="check"><input type="checkbox" checked={options.waveform === 'vcd'} onChange={(e) => setOptions({ ...options, waveform: e.target.checked ? 'vcd' : 'none' })} data-testid="opt-vcd" /> VCD</label>
         {fixture && (
           <>

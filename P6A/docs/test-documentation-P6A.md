@@ -20,9 +20,10 @@ Covers P6A's unit and integration tests and the browser system tests. It also li
 | `tests/unit/scenarios.test.ts` | IT-LSP-01 (fixture level) | Every approved scenario LSP-01..12 gives exactly its approved diagnostics / completions / hover | P6-AC1.2, P6A-FR-4 |
 | `tests/unit/completion.test.ts` | UT-LS-07..09 | Ranking, snippets, `all` after a package, hover on ports and library names | P6-StR1.2, P6A-UR-2 |
 | `tests/unit/workspaceStore.test.ts` | UT-WSA-01..05 | Snapshot shape, `revision + 1` per edit, diagnostics with the same revision, fixed file model, both transports, readers cannot write (R1) | P6A-FR-6, P6A-IR-1 |
-| `tests/unit/lspSupport.test.ts` | UT-LSC-01..04 | URL settings, status model and Retry, timeout helper, Problems ordering | P6A-FR-7 |
+| `tests/unit/lspSupport.test.ts` | UT-LSC-01..05 | URL settings, status model and Retry, timeout helper, Problems ordering; Group 5 back-end switch and P6B frame URL | P6A-FR-7, CR-P6A-01 |
 | `tests/integration/languageServer.test.ts` | IT-LSP-01 / IT-LSP-02 (server side) | LSP capabilities; publishes each scenario after `didChange` within 1.0 s; completion/hover requests; unopened files; `didClose`; `timeout`, `error` and `crash` faults | P6A-FR-5, P6A-FR-7, P6A-PR-1 |
 | `tests/integration/seam.test.ts` | IT-SEAM-02; IT-SEAM-03 (code level) | Recording reader procedure from SIT §3.2; P6A writer with P6B's real reader, same page and BroadcastChannel only (`?workspace=shared`) | P6A-FR-6, P6B-FR-03/18, P6-StR4.1 |
+| `tests/unit/flatNames.test.ts` | UT-FN-01..02 | Flat names for Group 5: mapping both ways, uniqueness, Group 5's name rule | CR-P6A-01 |
 | `tests/integration/p6bFixtures.test.ts` | IT-AGREE-01 | P6A shows errors for exactly the P6B HDL cases that fail at analysis (HDL-02, HDL-03), and none for HDL-01, 04-08 | P6-StR4.1 |
 
 ## 3. System tests (browser)
@@ -51,6 +52,10 @@ Run on `npm run build:lab && npm run preview` (http://localhost:4174), unless a 
 
 Open item R-02 (file model mismatch) is closed: P6A now uses `src/counter.vhd`, `tb/tb_counter.vhd`, top `tb_counter`, as in IF-P6-WS-01.
 
+## 4a. Joint tests with Group 5
+
+IT-P5-01..06 in [group5-integration.md](group5-integration.md) §6: language service ready on P5B, clean reference files, missing `;` seen by both VHDL-LS and GHDL, successful run with waveform, completion, and the backend stopped/restarted. P6B's adapter has its own unit tests UT-P5A-01..08 (`P6B/tests/unit/p5a.test.ts`).
+
 ## 5. Execution record
 
 | Run | Date | Result |
@@ -58,6 +63,8 @@ Open item R-02 (file model mismatch) is closed: P6A now uses `src/counter.vhd`, 
 | Unit + integration (8 files) | 25 Nov 2026 | 68/68 passed. Executed offline with the Node 22 test runner and TypeScript 7.0.2, because npm packages could not be installed in the authoring environment. CI runs the same files with Vitest on every push |
 | TypeScript (core modules and tests) | 25 Nov 2026 | 0 errors (`tsc` 7.0.2, strict) |
 | Browser system tests SYS-A-01..08, IT-SEAM-03 (browser) | — | **Not Run**: to be run by the P6A team after `npm install` (see §3) |
+| Unit + integration after Group 5 changes (CR-P6A-01) | 29 Nov 2026 | 73/73 passed (offline Node runner); P6B UT-P5A-01..08: 11/11 passed |
+| Joint tests with Group 5, IT-P5-01..06 | — | **Not Run**: needs Group 5's backend running (see group5-integration.md §5) |
 
 ## 6. Regression scope
 

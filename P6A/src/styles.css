@@ -40,6 +40,8 @@ kbd { border: 1px solid #555; border-radius: 3px; padding: 0 4px; font-size: 11p
 .menu { position: relative; }
 .menu-btn { padding: 3px 8px; border-radius: 4px; }
 .menu-btn:hover, .icon-btn:hover { background: #ffffff1a; }
+.backend-select { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+.backend-select select { background: #2b2b2b; color: var(--fg); border: 1px solid #454545; border-radius: 4px; padding: 2px 4px; font: inherit; }
 .menu-list { position: absolute; top: 28px; left: 0; z-index: 50; list-style: none; margin: 0; padding: 4px; width: 520px; background: #252526; border: 1px solid #454545; border-radius: 6px; box-shadow: 0 8px 24px #0009; }
 .menu-list button { display: block; width: 100%; text-align: left; padding: 5px 8px; border-radius: 4px; }
 .menu-list button:hover { background: var(--accent); }

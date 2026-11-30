@@ -20,6 +20,7 @@ scripts/    build-site.sh – builds P6A, P6B and the prototype into one deploya
 ## Run locally
 
 ```bash
+# With Group 5's backend (real VHDL-LS + GHDL): see P6A/docs/group5-integration.md, then open ?backend=group5
 # The full lab: P6A editor with P6B inside (edit -> Simulate -> waveform)
 cd P6B && npm install && npm run build && cd ..
 cd P6A && npm install && npm run dev        # http://localhost:5174

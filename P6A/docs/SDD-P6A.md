@@ -75,6 +75,10 @@ While unavailable, the editor stays editable, edits keep being published to P6B,
 
 The simulator is deterministic and small. Checks: missing `;`, unbalanced `()`, block structure (`end if` / `end process` / closing names), undeclared assignment targets and sensitivity-list names, unknown `entity work.<x>`, unterminated literals, and an unused-signal warning. Messages use GHDL wording, so the editor and P6B's run report the same problem in the same words (for example `';' is expected here`). `tests/integration/p6bFixtures.test.ts` checks that the editor shows errors for exactly the P6B cases that fail at analysis.
 
+## 3.4 Group 5 back end (CR-P6A-01)
+
+With `?backend=group5` the language client (DE-A-04) connects to Group 5's P5B gateway (`ws://<p5>/ws/language-service`) instead of DE-A-07, and the embedded P6B uses Group 5's P5A. Editor URIs are flat (`file:///counter.vhd`), as Group 5's contract requires. The shared workspace (DE-A-06) keeps the prescribed paths, so IF-P6-WS-01 is unchanged. The language client registers only the features the server advertises (full-text sync and completion), so no hover requests reach P5B. Details: [group5-integration.md](group5-integration.md).
+
 ## 4. Configuration
 
 All settings are URL parameters (see README): `lsp`, `lspFault`, `lspTimeout`, `scenario`, `run`, `p6b`. There is no persistent storage, account or server-side state (out of scope).

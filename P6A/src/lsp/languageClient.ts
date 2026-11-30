@@ -134,7 +134,7 @@ export class LanguageClientController {
         resolve({ reader: new WebSocketMessageReader(socket), writer: new WebSocketMessageWriter(socket) });
       };
       ws.onerror = () => {
-        if (!opened) reject(new Error(`The connection to ${url} was refused`));
+        if (!opened) reject(new Error(`The connection to ${url} was refused (is the language server running?)`));
       };
       ws.onclose = () => {
         if (!opened) reject(new Error(`The connection to ${url} was closed before it opened`));
