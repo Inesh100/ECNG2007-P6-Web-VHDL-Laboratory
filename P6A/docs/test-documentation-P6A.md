@@ -20,7 +20,7 @@ Covers P6A's unit and integration tests and the browser system tests. It also li
 | `tests/unit/scenarios.test.ts` | IT-LSP-01 (fixture level) | Every approved scenario LSP-01..12 gives exactly its approved diagnostics / completions / hover | P6-AC1.2, P6A-FR-4 |
 | `tests/unit/completion.test.ts` | UT-LS-07..09 | Ranking, snippets, `all` after a package, hover on ports and library names | P6-StR1.2, P6A-UR-2 |
 | `tests/unit/workspaceStore.test.ts` | UT-WSA-01..05 | Snapshot shape, `revision + 1` per edit, diagnostics with the same revision, fixed file model, both transports, readers cannot write (R1) | P6A-FR-6, P6A-IR-1 |
-| `tests/unit/lspSupport.test.ts` | UT-LSC-01..05 | URL settings, status model and Retry, timeout helper, Problems ordering; Group 5 back-end switch and P6B frame URL | P6A-FR-7, CR-P6A-01 |
+| `tests/unit/lspSupport.test.ts` | UT-LSC-01..06 | URL settings, status model and Retry, timeout helper, Problems ordering; Group 5 back-end switch and P6B frame URL; server-reported fatal errors (VHDL-LS died/hung, session closed) switch to unavailable | P6A-FR-7, CR-P6A-01 |
 | `tests/integration/languageServer.test.ts` | IT-LSP-01 / IT-LSP-02 (server side) | LSP capabilities; publishes each scenario after `didChange` within 1.0 s; completion/hover requests; unopened files; `didClose`; `timeout`, `error` and `crash` faults | P6A-FR-5, P6A-FR-7, P6A-PR-1 |
 | `tests/integration/seam.test.ts` | IT-SEAM-02; IT-SEAM-03 (code level) | Recording reader procedure from SIT §3.2; P6A writer with P6B's real reader, same page and BroadcastChannel only (`?workspace=shared`) | P6A-FR-6, P6B-FR-03/18, P6-StR4.1 |
 | `tests/unit/flatNames.test.ts` | UT-FN-01..02 | Flat names for Group 5: mapping both ways, uniqueness, Group 5's name rule | CR-P6A-01 |

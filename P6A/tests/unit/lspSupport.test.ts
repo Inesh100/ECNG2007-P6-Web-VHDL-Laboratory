@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_TIMEOUT_MS, describeLsConfig, p6bFrameUrl, parseBackend, parseLsConfig, searchForBackend } from '../../src/lsp/config';
-import { STATUS_OFF, connecting, ready, reasonOf, unavailable, withTimeout } from '../../src/lsp/status';
+import { STATUS_OFF, connecting, fatalLanguageServiceError, ready, reasonOf, unavailable, withTimeout } from '../../src/lsp/status';
 import { MARKER_SEVERITY, severityFromMarker, sortProblems, summarize, type ProblemItem } from '../../src/editor/problems';
 
 describe('parseLsConfig (UT-LSC-01)', () => {
@@ -72,6 +72,32 @@ describe('status (UT-LSC-02, DE-A-05)', () => {
     let msg = '';
     await withTimeout(new Promise(() => undefined), 10, 'timed out').catch((e: Error) => (msg = e.message));
     expect(msg).toBe('timed out');
+  });
+});
+
+describe('fatal server errors (UT-LSC-06, P6A-FR-7, CR-P6A-01)', () => {
+  // Shapes and texts from Group-5B gateway/connection.py and its contract's "Errors" table.
+  const err = (code: number, message: string, category: string, detail: string, id: number | null = null) => ({
+    jsonrpc: '2.0',
+    id,
+    error: { code, message, data: { status: 'failed', category, stage: 'language_service', detail } },
+  });
+  const NEW_SESSION = 'Send initialize to start a new session.';
+
+  it('VHDL-LS died, hung, or the session was closed: unavailable', () => {
+    expect(fatalLanguageServiceError(err(-32603, 'VHDL-LS process terminated unexpectedly', 'language_server_failure', NEW_SESSION))).toContain('stopped working');
+    expect(fatalLanguageServiceError(err(-32603, 'VHDL-LS stopped responding and the process was terminated', 'language_server_failure', NEW_SESSION, 7))).toContain('stopped responding');
+    expect(fatalLanguageServiceError(err(-32603, 'VHDL-LS process terminated unexpectedly', 'language_server_failure', 'The VHDL-LS process is no longer running. ' + NEW_SESSION, 9))).toBeDefined();
+    expect(fatalLanguageServiceError(err(-32603, 'Session closed after being idle', 'session_error', NEW_SESSION))).toContain('closed by the server');
+  });
+
+  it('one refused request, ordinary errors, results and notifications: not fatal', () => {
+    expect(fatalLanguageServiceError(err(-32603, 'VHDL-LS could not answer the request', 'language_server_failure', 'invalid position', 4))).toBeUndefined();
+    expect(fatalLanguageServiceError(err(-32601, 'Method not supported: textDocument/hover', 'unsupported_method', 'hover is not approved', 3))).toBeUndefined();
+    expect(fatalLanguageServiceError(err(-32602, 'Invalid params', 'invalid_params', 'File not open', 5))).toBeUndefined();
+    expect(fatalLanguageServiceError({ jsonrpc: '2.0', id: 2, result: { isIncomplete: false, items: [] } })).toBeUndefined();
+    expect(fatalLanguageServiceError({ jsonrpc: '2.0', method: 'textDocument/publishDiagnostics', params: {} })).toBeUndefined();
+    expect(fatalLanguageServiceError(undefined)).toBeUndefined();
   });
 });
 

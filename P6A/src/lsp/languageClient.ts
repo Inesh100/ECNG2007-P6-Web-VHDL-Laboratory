@@ -18,7 +18,7 @@ import { WebSocketMessageReader, WebSocketMessageWriter, toSocket } from 'vscode
 import LanguageServiceWorker from '../languageService/worker?worker';
 import { VHDL_LANGUAGE_ID } from '../editor/vhdlLanguage';
 import { describeLsConfig, type LsConfig } from './config';
-import { STATUS_OFF, connecting, ready, reasonOf, unavailable, withTimeout, type LsStatus } from './status';
+import { STATUS_OFF, connecting, fatalLanguageServiceError, ready, reasonOf, unavailable, withTimeout, type LsStatus } from './status';
 
 export class LanguageClientController {
   private client?: MonacoLanguageClient;
@@ -51,6 +51,7 @@ export class LanguageClientController {
 
       transports.reader.onClose(() => this.lost(gen, 'The language-service connection was closed'));
       transports.reader.onError(() => this.lost(gen, 'The language-service connection reported an error'));
+      this.watchForFatalErrors(transports, gen);
 
       const client = new MonacoLanguageClient({
         id: `p6a-vhdl-${gen}`,
@@ -95,6 +96,24 @@ export class LanguageClientController {
     if (gen !== this.generation) return;
     this.generation++; // only report the first loss
     void this.teardown().then(() => this.onStatus(unavailable(reason)));
+  }
+
+  /**
+   * P6A-FR-7: a server may report that its session is over (VHDL-LS died or
+   * hung, or the session was closed) while keeping the connection open, as
+   * Group 5's gateway does. Every incoming message passes through here; such
+   * an error switches the status to unavailable (with Retry) instead of
+   * leaving a "ready" editor whose diagnostics have silently stopped.
+   */
+  private watchForFatalErrors(transports: MessageTransports, gen: number): void {
+    const reader = transports.reader;
+    const listen = reader.listen.bind(reader);
+    reader.listen = (callback) =>
+      listen((message) => {
+        const reason = fatalLanguageServiceError(message);
+        if (reason) this.lost(gen, reason);
+        callback(message);
+      });
   }
 
   private async openTransports(gen: number): Promise<MessageTransports> {
